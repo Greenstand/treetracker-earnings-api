@@ -3,7 +3,7 @@
   "version": "1.18.16",
   "private": true,
   "engines": {
-    "node": ">=16.0.0",
+    "node": ">=22",
     "npm": ">=6.0.0"
   },
   "main": "server/server.js",
@@ -26,7 +26,8 @@
     "db-migrate-dev": "cd database; echo \"Migrating dev\"; db-migrate --env dev up; echo \"Migrating integration\";  db-migrate --env integration up",
     "seed-cli": "node ./database/seed-cli.js",
     "seed-dev": "NODE_ENV=development knex seed:run",
-    "seed-test": "NODE_ENV=test knex seed:run"
+    "seed-test": "NODE_ENV=test knex seed:run",
+    "test-payments": "node --test server/payments/*.test.cjs"
   },
   "keywords": [
     "ecology"
@@ -51,6 +52,7 @@
     "express-async-handler": "^1.1.4",
     "express-validator": "^6.4.0",
     "joi": "^17.4.2",
+    "jose": "6.2.3",
     "jwt-decode": "^3.1.2",
     "knex": "^0.95.11",
     "loglevel": "^1.6.8",
