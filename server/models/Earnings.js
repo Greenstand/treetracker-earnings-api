@@ -235,7 +235,11 @@ class Earnings {
     }
     delete body.phone;
 
+    await this._session.getDB().withSchema('earnings').table('earnings').where('id',body.id).forUpdate().first();
     const earnings = await this._earningsRepository.getById(body.id);
+    // New ledger settlements must never be bypassed by the old full-payment flow.
+    const managed=await this._session.getDB().withSchema('earnings').table('payment_allocation').where('earnings_id',body.id).first();
+    if(managed)throw new HttpError(409,'This earning uses the payment ledger; confirm or reverse its payment there');
 
     if (earnings.status !== 'calculated')
       throw new HttpError(

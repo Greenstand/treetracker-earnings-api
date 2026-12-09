@@ -22,6 +22,7 @@ Sentry.init({ dsn: sentryDSN });
  */
 app.use(
   handlerWrapper(async (req, _res, next) => {
+    if(req.method==='POST' && /^\/admin\/payments\/[^/]+\/evidence$/.test(req.path))return next();
     if (req.path === '/earnings/batch' && req.method === 'PATCH') {
       if (!req.headers['content-type'].includes('multipart/form-data')) {
         throw new HttpError(
@@ -51,6 +52,16 @@ app.use(express.urlencoded({ extended: false })); // parse application/x-www-for
 app.use(express.json()); // parse application/json
 
 // routers;
+if(process.env.PAYMENT_ADMIN_ENABLED==='true'){
+  const paymentPool=require('./payments/database').createPool();
+  app.use('/admin/payments',require('./payments/router').createPaymentRouter({pool:paymentPool}));
+  app.use((req,res,next)=>{
+    const path=req.path.toLowerCase().replace(/\/$/,'');
+    if((req.method==='PATCH'&&['/earnings','/earnings/batch'].includes(path))||(req.method==='GET'&&path==='/earnings/batch'))
+      return res.status(409).json({error:'Use the payment ledger; legacy full-payment writes and batch exports do not support partial settlement'});
+    return next();
+  });
+}
 app.use('/', router);
 
 // Global error handler
